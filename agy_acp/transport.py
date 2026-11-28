@@ -17,7 +17,7 @@ from .notices import RetryNoticeGuard, TerminalNoticeGuard
 from .process import build_child_env, spawn, stop_process
 
 CLIENT_NAME = "sakura-agy-provider"
-CLIENT_VERSION = "0.1.0"
+CLIENT_VERSION = "0.1.1"
 
 
 @dataclass

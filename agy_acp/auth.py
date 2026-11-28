@@ -39,12 +39,16 @@ def bridge_auth(isolated_home: Path) -> None:
             not stat.S_ISREG(info.st_mode)
             or info.st_size == 0
             or info.st_nlink != 1
-            or (uid is not None and info.st_uid != uid)
-            or info.st_mode & 0o022
+            or (uid is not None and (info.st_uid != uid or info.st_mode & 0o022))
             or not info.st_mode & stat.S_IRUSR
         ):
             raise ValueError
-        (isolated_home / "agy" / "antigravity-oauth-token").symlink_to(target)
+        try:
+            (isolated_home / "agy" / "antigravity-oauth-token").symlink_to(target)
+        except OSError as exc:
+            if os.name == "nt" and getattr(exc, "winerror", None) == 1314:
+                return  # Non-admin Windows without Developer Mode defers to native keyring.
+            raise
     except (OSError, ValueError, RuntimeError):
         raise AgyError(
             "AUTH_BRIDGE",
